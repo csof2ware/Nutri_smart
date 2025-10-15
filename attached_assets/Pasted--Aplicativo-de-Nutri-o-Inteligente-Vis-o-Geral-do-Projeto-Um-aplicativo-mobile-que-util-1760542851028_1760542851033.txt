@@ -1,0 +1,757 @@
+# Aplicativo de Nutrição Inteligente 🍽️📱
+
+## Visão Geral do Projeto
+
+Um aplicativo mobile que utiliza inteligência artificial para ajudar pessoas que moram sozinhas e não sabem cozinhar a preparar refeições saudáveis baseadas nos ingredientes disponíveis, com tracking completo de valores nutricionais e objetivos personalizados.
+
+-----
+
+## Funcionalidades Principais
+
+### 1. **Foto da Geladeira → Sugestões de Receitas**
+
+- Usuário tira foto dos ingredientes disponíveis
+- IA identifica os alimentos presentes
+- Sistema sugere receitas possíveis com aqueles ingredientes
+- Mostra valores nutricionais completos de cada receita
+- Receitas com dificuldade “fácil” priorizadas (público-alvo não sabe cozinhar)
+
+### 2. **Tracking de Refeições**
+
+- Tirar foto do prato pronto
+- IA identifica os alimentos e estima quantidades
+- Calcula automaticamente: calorias, proteínas, carboidratos, gorduras, vitaminas, minerais
+- Registra no diário alimentar do dia
+
+### 3. **Sistema de Objetivos Personalizados**
+
+- Emagrecer (déficit calórico)
+- Ganhar massa muscular (superávit + alta proteína)
+- Manutenção saudável
+- Objetivos customizados
+
+### 4. **Dashboard Nutricional**
+
+- Progresso do dia em tempo real
+- O que já foi consumido vs. meta diária
+- O que ainda falta consumir
+- Alertas inteligentes (ex: “Faltam 40g de proteína hoje”)
+- Gráficos semanais/mensais
+
+-----
+
+## Arquitetura Técnica
+
+### **Stack de Desenvolvimento**
+
+#### Frontend Mobile (Cross-platform)
+
+- **React Native** ou **Flutter**
+  - Permite publicar na Apple Store e Google Play com um só código
+  - React Native: mais comunidade e bibliotecas
+  - Flutter: performance superior
+
+#### Backend
+
+- **Node.js + Express** ou **Python + FastAPI**
+  - FastAPI recomendado (melhor para IA/ML)
+  - APIs RESTful
+  - Autenticação JWT
+
+#### Banco de Dados
+
+```
+Opção 1: PostgreSQL (dados estruturados)
+- Tabela de usuários
+- Tabela de alimentos (nutrientes)
+- Tabela de receitas
+- Tabela de registros diários
+- Tabela de objetivos
+
+Opção 2: MongoDB (NoSQL) para maior flexibilidade
+```
+
+#### APIs de Nutrição
+
+- **USDA FoodData Central API** (gratuita) - 400.000+ alimentos
+- **Nutritionix API** (freemium)
+- **Open Food Facts API** (gratuita, base de dados colaborativa)
+- **TACO (Tabela Brasileira de Composição de Alimentos)** - dados brasileiros
+
+#### IA/Machine Learning
+
+- **Google Vision API** ou **AWS Rekognition** - reconhecimento de imagens
+- **Clarifai Food Model** - especializado em alimentos
+- **Modelo próprio**: TensorFlow/PyTorch treinado com dataset de alimentos
+
+-----
+
+## Estrutura do Banco de Dados
+
+### Tabela: users
+
+```sql
+- id (PK)
+- nome
+- email
+- senha (hash)
+- idade
+- peso
+- altura
+- sexo
+- nivel_atividade
+- objetivo (emagrecer/ganhar_massa/manter)
+- meta_calorias_diaria
+- meta_proteinas
+- meta_carboidratos
+- meta_gorduras
+- data_criacao
+```
+
+### Tabela: alimentos
+
+```sql
+- id (PK)
+- nome
+- categoria (vegetal, carne, laticínio, etc.)
+- calorias_100g
+- proteinas_100g
+- carboidratos_100g
+- gorduras_100g
+- fibras_100g
+- vitaminas (JSON)
+- minerais (JSON)
+- fonte_dados (USDA, TACO, etc.)
+```
+
+### Tabela: receitas
+
+```sql
+- id (PK)
+- nome
+- ingredientes (JSON array)
+- modo_preparo (texto)
+- tempo_preparo (minutos)
+- dificuldade (fácil/média/difícil)
+- porcoes
+- valores_nutricionais (JSON)
+- tags (vegetariano, sem glúten, etc.)
+```
+
+### Tabela: registros_diarios
+
+```sql
+- id (PK)
+- user_id (FK)
+- data
+- tipo_refeicao (café, almoço, jantar, lanche)
+- alimentos_consumidos (JSON)
+- foto_url
+- calorias_total
+- proteinas_total
+- carboidratos_total
+- gorduras_total
+- horario
+```
+
+### Tabela: fotos_geladeira
+
+```sql
+- id (PK)
+- user_id (FK)
+- foto_url
+- ingredientes_identificados (JSON)
+- data_foto
+- receitas_sugeridas (JSON)
+```
+
+-----
+
+## Fluxo do Usuário
+
+### **Onboarding (Primeira vez)**
+
+1. Criar conta / Login
+1. Questionário inicial:
+- Peso, altura, idade, sexo
+- Nível de atividade física
+- Objetivo (emagrecer, ganhar massa, manter)
+1. Sistema calcula metas nutricionais automaticamente
+1. Tutorial rápido das funcionalidades
+
+### **Uso Diário**
+
+#### Cenário 1: Descobrir o que cozinhar
+
+```
+1. Usuário abre app → "O que tem na sua geladeira?"
+2. Tira foto da geladeira
+3. IA processa e identifica: [tomate, alface, frango, ovos, queijo]
+4. Sistema busca receitas possíveis no banco de dados
+5. Mostra 3-5 opções ranqueadas por:
+   - Adequação ao objetivo nutricional
+   - Facilidade de preparo
+   - Ingredientes disponíveis
+6. Usuário seleciona receita
+7. Passo a passo da preparação
+```
+
+#### Cenário 2: Registrar refeição
+
+```
+1. Usuário comeu → abre app
+2. Tira foto do prato
+3. IA identifica: arroz, feijão, bife, salada
+4. IA estima quantidades (porções)
+5. Usuário pode ajustar quantidades se quiser
+6. Sistema calcula valores nutricionais
+7. Atualiza dashboard do dia
+8. Mostra: "Você comeu 650 cal. Restam 850 cal hoje"
+```
+
+#### Cenário 3: Acompanhamento
+
+```
+1. Dashboard mostra em tempo real:
+   - Barra de progresso: 1.200/2.000 cal (60%)
+   - Proteínas: 80g/150g ⚠️ Falta proteína!
+   - Carboidratos: 140g/200g ✓
+   - Gorduras: 45g/60g ✓
+2. Sugestões inteligentes:
+   - "Para sua próxima refeição, tente algo rico em proteína"
+   - "Que tal frango grelhado com legumes?"
+```
+
+-----
+
+## Algoritmo de Recomendação de Receitas
+
+```python
+def recomendar_receitas(ingredientes_disponiveis, objetivo_usuario, restricoes):
+    receitas_candidatas = buscar_receitas_com_ingredientes(ingredientes_disponiveis)
+    
+    for receita in receitas_candidatas:
+        score = 0
+        
+        # 1. Quantos ingredientes faltam? (menos é melhor)
+        ingredientes_faltando = receita.ingredientes - ingredientes_disponiveis
+        score -= len(ingredientes_faltando) * 10
+        
+        # 2. Se adequa ao objetivo nutricional?
+        if objetivo_usuario == "emagrecer":
+            if receita.calorias < 500:
+                score += 20
+            if receita.proteinas > 25:
+                score += 10
+        
+        elif objetivo_usuario == "ganhar_massa":
+            if receita.proteinas > 30:
+                score += 25
+            if receita.calorias > 500:
+                score += 15
+        
+        # 3. Dificuldade (mais fácil = melhor)
+        if receita.dificuldade == "facil":
+            score += 15
+        
+        # 4. Tempo de preparo (menos tempo = melhor)
+        if receita.tempo_preparo < 30:
+            score += 10
+        
+        receita.score = score
+    
+    return sorted(receitas_candidatas, key=lambda x: x.score, reverse=True)[:5]
+```
+
+-----
+
+## Reconhecimento de Imagens (IA)
+
+### **Abordagem Recomendada**
+
+#### Opção 1: APIs Prontas (Mais rápido para MVP)
+
+```javascript
+// Usando Clarifai Food Model
+const Clarifai = require('clarifai');
+const app = new Clarifai.App({apiKey: 'SUA_CHAVE'});
+
+async function identificarAlimentos(imagemBase64) {
+  const response = await app.models.predict(
+    Clarifai.FOOD_MODEL, 
+    imagemBase64
+  );
+  
+  const alimentos = response.outputs[0].data.concepts
+    .filter(c => c.value > 0.85) // Confiança > 85%
+    .map(c => c.name);
+  
+  return alimentos;
+}
+```
+
+#### Opção 2: Modelo Próprio (Mais controle)
+
+```python
+# TensorFlow/Keras - Transfer Learning
+from tensorflow.keras.applications import MobileNetV2
+from tensorflow.keras.layers import Dense, GlobalAveragePooling2D
+from tensorflow.keras.models import Model
+
+# Base pré-treinada
+base_model = MobileNetV2(weights='imagenet', include_top=False)
+
+# Camadas customizadas para alimentos
+x = base_model.output
+x = GlobalAveragePooling2D()(x)
+x = Dense(1024, activation='relu')(x)
+predictions = Dense(num_classes, activation='softmax')(x)
+
+model = Model(inputs=base_model.input, outputs=predictions)
+
+# Fine-tuning com dataset de alimentos brasileiros
+# Food-101, Nutrition5k, ou criar dataset próprio
+```
+
+### **Dataset de Treinamento**
+
+- **Food-101** (101.000 imagens, 101 categorias)
+- **Nutrition5k** (com valores nutricionais)
+- **Open Images Dataset** (seção de alimentos)
+- **Dataset próprio**: fotos de pratos brasileiros
+
+-----
+
+## Cálculo de Metas Nutricionais
+
+### **Fórmula Harris-Benedict (Taxa Metabólica Basal)**
+
+```javascript
+function calcularTMB(peso, altura, idade, sexo) {
+  if (sexo === 'masculino') {
+    return 88.362 + (13.397 * peso) + (4.799 * altura) - (5.677 * idade);
+  } else {
+    return 447.593 + (9.247 * peso) + (3.098 * altura) - (4.330 * idade);
+  }
+}
+
+function calcularGastoTotal(tmb, nivelAtividade) {
+  const multiplicadores = {
+    sedentario: 1.2,
+    leve: 1.375,
+    moderado: 1.55,
+    intenso: 1.725,
+    muitoIntenso: 1.9
+  };
+  
+  return tmb * multiplicadores[nivelAtividade];
+}
+
+function definirMetas(gastoTotal, objetivo) {
+  let caloriasAlvo, proteinas, carboidratos, gorduras;
+  
+  if (objetivo === 'emagrecer') {
+    caloriasAlvo = gastoTotal - 500; // Déficit de 500 cal
+    proteinas = peso * 2.0; // 2g por kg (preservar músculo)
+    gorduras = (caloriasAlvo * 0.25) / 9; // 25% das calorias
+    carboidratos = (caloriasAlvo - (proteinas*4 + gorduras*9)) / 4;
+  } 
+  else if (objetivo === 'ganhar_massa') {
+    caloriasAlvo = gastoTotal + 300; // Superávit de 300 cal
+    proteinas = peso * 2.2; // 2.2g por kg
+    gorduras = (caloriasAlvo * 0.25) / 9;
+    carboidratos = (caloriasAlvo - (proteinas*4 + gorduras*9)) / 4;
+  }
+  else { // manter
+    caloriasAlvo = gastoTotal;
+    proteinas = peso * 1.6;
+    gorduras = (caloriasAlvo * 0.30) / 9;
+    carboidratos = (caloriasAlvo - (proteinas*4 + gorduras*9)) / 4;
+  }
+  
+  return { caloriasAlvo, proteinas, carboidratos, gorduras };
+}
+```
+
+-----
+
+## Interface (UI/UX)
+
+### **Telas Principais**
+
+1. **Home/Dashboard**
+- Resumo do dia (progresso circular)
+- Atalhos: “Foto da geladeira” / “Registrar refeição”
+- Próxima meta nutricional
+1. **Foto da Geladeira**
+- Câmera integrada
+- Preview dos ingredientes detectados
+- Lista de receitas sugeridas (cards)
+1. **Detalhes da Receita**
+- Foto do prato
+- Ingredientes necessários (destaca o que falta)
+- Passo a passo
+- Valores nutricionais
+- Botão “Começar a cozinhar”
+1. **Registrar Refeição**
+- Câmera integrada
+- IA detecta alimentos
+- Ajustar quantidades (sliders intuitivos)
+- Confirmar e salvar
+1. **Progresso/Estatísticas**
+- Gráfico semanal de calorias
+- Distribuição de macronutrientes
+- Streak de dias consecutivos
+- Conquistas
+1. **Perfil/Configurações**
+- Dados pessoais
+- Alterar objetivo
+- Restrições alimentares
+- Preferências
+
+### **Design System**
+
+- Cores: Verde (saúde) + Laranja (energia)
+- Tipografia: Inter ou Roboto (clean, moderno)
+- Ícones: Feather Icons ou Material Icons
+- Componentes: Cards com sombras suaves, botões arredondados
+
+-----
+
+## Implementação - Passo a Passo
+
+### **Fase 1: MVP (2-3 meses)**
+
+✅ Setup do projeto (React Native + FastAPI)  
+✅ Banco de dados básico com ~500 alimentos  
+✅ Cadastro e login de usuários  
+✅ Cálculo de metas nutricionais  
+✅ Registro manual de alimentos (sem foto ainda)  
+✅ Dashboard simples  
+✅ 20 receitas básicas no sistema
+
+### **Fase 2: IA - Reconhecimento (2 meses)**
+
+✅ Integração com Clarifai ou Google Vision  
+✅ Foto de refeição → identificação de alimentos  
+✅ Estimativa de quantidades (ML)  
+✅ Foto da geladeira → identificação de ingredientes  
+✅ Sistema de recomendação de receitas v1
+
+### **Fase 3: Melhorias e Scale (2-3 meses)**
+
+✅ Banco de dados expandido (5.000+ alimentos)  
+✅ 200+ receitas com fotos  
+✅ Modelo de IA próprio (fine-tuned)  
+✅ Notificações push inteligentes  
+✅ Gamificação (badges, streaks)  
+✅ Compartilhamento social (opcional)
+
+### **Fase 4: Publicação**
+
+✅ Testes beta com usuários reais  
+✅ Correções e otimizações  
+✅ Preparação para App Store e Google Play  
+✅ Marketing inicial
+
+-----
+
+## Custos Estimados
+
+### **Desenvolvimento**
+
+- Desenvolvedor Full-stack (6 meses): R$ 40.000 - R$ 80.000
+- Designer UI/UX: R$ 5.000 - R$ 10.000
+- **OU**: você mesmo desenvolvendo (grátis, exceto tempo)
+
+### **Infraestrutura (Mensal)**
+
+- Servidor (AWS/Google Cloud): R$ 200 - R$ 500
+- Banco de dados: R$ 100 - R$ 300
+- API de IA (Clarifai/Vision): R$ 300 - R$ 1.000 (conforme uso)
+- Storage de imagens (S3/Firebase): R$ 50 - R$ 200
+- **Total**: R$ 650 - R$ 2.000/mês
+
+### **Publicação**
+
+- Apple Developer Account: US$ 99/ano (~R$ 500)
+- Google Play Developer: US$ 25 uma vez (~R$ 125)
+
+### **Alternativas Gratuitas/Baratas (para começar)**
+
+- Backend: Railway, Render (tier gratuito)
+- Banco: Supabase, PlanetScale (tier gratuito)
+- Storage: Firebase (tier gratuito)
+- IA: APIs gratuitas com limites
+
+-----
+
+## Stack Recomendada para Começar
+
+```yaml
+Frontend:
+  - React Native (com Expo)
+  - React Navigation (rotas)
+  - React Native Paper (UI components)
+  - React Native Vision Camera (fotos)
+  - Axios (chamadas API)
+
+Backend:
+  - FastAPI (Python)
+  - SQLAlchemy (ORM)
+  - PostgreSQL
+  - JWT para autenticação
+  - AWS S3 ou Cloudinary (armazenar fotos)
+
+IA/ML:
+  - Clarifai Food Model (início)
+  - TensorFlow (futuro modelo próprio)
+
+Infraestrutura:
+  - Railway ou Render (hospedar backend)
+  - Supabase (banco de dados)
+  - Cloudinary (imagens)
+
+APIs Externas:
+  - USDA FoodData Central (valores nutricionais)
+  - TACO (alimentos brasileiros)
+```
+
+-----
+
+## Exemplo de Código - Estrutura Básica
+
+### **Backend (FastAPI) - Endpoint de Receitas**
+
+```python
+from fastapi import FastAPI, UploadFile
+from typing import List
+import clarifai
+
+app = FastAPI()
+
+@app.post("/api/identificar-ingredientes")
+async def identificar_ingredientes(foto: UploadFile):
+    # Processar foto com IA
+    imagem_bytes = await foto.read()
+    ingredientes = await processar_com_clarifai(imagem_bytes)
+    
+    return {
+        "ingredientes": ingredientes,
+        "confianca": [i.confianca for i in ingredientes]
+    }
+
+@app.post("/api/recomendar-receitas")
+async def recomendar_receitas(
+    ingredientes: List[str],
+    objetivo: str,
+    user_id: int
+):
+    # Buscar receitas compatíveis
+    receitas = db.query(Receita).filter(
+        Receita.ingredientes.contains(ingredientes)
+    ).all()
+    
+    # Ranquear por score
+    receitas_ranqueadas = algoritmo_recomendacao(
+        receitas, 
+        objetivo, 
+        ingredientes
+    )
+    
+    return {
+        "receitas": receitas_ranqueadas[:5],
+        "total_encontradas": len(receitas)
+    }
+
+@app.post("/api/registrar-refeicao")
+async def registrar_refeicao(
+    user_id: int,
+    foto: UploadFile,
+    tipo_refeicao: str
+):
+    # Identificar alimentos na foto
+    alimentos = await identificar_alimentos_ia(foto)
+    
+    # Calcular valores nutricionais
+    valores = calcular_nutricao_total(alimentos)
+    
+    # Salvar no banco
+    registro = RegistroDiario(
+        user_id=user_id,
+        tipo_refeicao=tipo_refeicao,
+        alimentos=alimentos,
+        calorias=valores.calorias,
+        proteinas=valores.proteinas,
+        # ...
+    )
+    db.add(registro)
+    db.commit()
+    
+    # Atualizar progresso do dia
+    progresso = calcular_progresso_diario(user_id)
+    
+    return {
+        "valores_nutricionais": valores,
+        "progresso_dia": progresso,
+        "mensagem": "Refeição registrada com sucesso!"
+    }
+```
+
+### **Frontend (React Native) - Tela Principal**
+
+```javascript
+import React, { useState } from 'react';
+import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { Camera } from 'react-native-vision-camera';
+
+export default function HomeScreen() {
+  const [progresso, setProgresso] = useState(null);
+  
+  useEffect(() => {
+    carregarProgresso();
+  }, []);
+  
+  const carregarProgresso = async () => {
+    const res = await api.get('/api/progresso-dia');
+    setProgresso(res.data);
+  };
+  
+  const abrirCameraGeladeira = () => {
+    navigation.navigate('FotoGeladeira');
+  };
+  
+  const abrirCameraRefeicao = () => {
+    navigation.navigate('RegistrarRefeicao');
+  };
+  
+  return (
+    <View style={styles.container}>
+      <Text style={styles.titulo}>Seu Dia</Text>
+      
+      {/* Dashboard circular */}
+      <CircularProgress 
+        valor={progresso?.calorias.consumidas}
+        maximo={progresso?.calorias.meta}
+        unidade="cal"
+      />
+      
+      <View style={styles.macros}>
+        <MacroCard 
+          nome="Proteínas" 
+          valor={progresso?.proteinas.consumidas}
+          meta={progresso?.proteinas.meta}
+          cor="#FF6B6B"
+        />
+        <MacroCard 
+          nome="Carboidratos" 
+          valor={progresso?.carboidratos.consumidas}
+          meta={progresso?.carboidratos.meta}
+          cor="#4ECDC4"
+        />
+        <MacroCard 
+          nome="Gorduras" 
+          valor={progresso?.gorduras.consumidas}
+          meta={progresso?.gorduras.meta}
+          cor="#FFE66D"
+        />
+      </View>
+      
+      {/* Botões principais */}
+      <TouchableOpacity 
+        style={styles.botaoGeladeira}
+        onPress={abrirCameraGeladeira}
+      >
+        <Text>📸 O que tem na geladeira?</Text>
+      </TouchableOpacity>
+      
+      <TouchableOpacity 
+        style={styles.botaoRefeicao}
+        onPress={abrirCameraRefeicao}
+      >
+        <Text>🍽️ Registrar refeição</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+```
+
+-----
+
+## Monetização (Futuro)
+
+### **Modelo Freemium**
+
+- **Grátis**:
+  - 5 fotos/dia
+  - 50 receitas básicas
+  - Valores nutricionais básicos
+- **Premium** (R$ 19,90/mês):
+  - Fotos ilimitadas
+  - 500+ receitas exclusivas
+  - Planejamento semanal de refeições
+  - Sugestões personalizadas com IA avançada
+  - Lista de compras inteligente
+  - Sem anúncios
+
+### **Outras Fontes**
+
+- Parcerias com supermercados (cashback)
+- Afiliação de utensílios de cozinha
+- Anúncios discretos (versão gratuita)
+
+-----
+
+## Diferenciais Competitivos
+
+✨ **Foco em quem não sabe cozinhar** (receitas ultra-simples)  
+✨ **IA para foto da geladeira** (poucos apps fazem isso)  
+✨ **100% em português** com alimentos brasileiros  
+✨ **Objetivo claro**: não só contar calorias, mas ensinar a cozinhar  
+✨ **Gamificação**: tornar nutrição divertida
+
+-----
+
+## Próximos Passos
+
+### **Para você começar HOJE:**
+
+1. **Definir stack tecnológica** (recomendo React Native + FastAPI)
+1. **Criar protótipo no Figma** (design das telas)
+1. **Setup inicial do projeto**
+1. **Banco de dados**: importar USDA + TACO (valores nutricionais)
+1. **Desenvolver MVP** sem IA primeiro (entrada manual)
+1. **Testar com 10 amigos/familiares**
+1. **Adicionar IA** (Clarifai)
+1. **Polir e publicar**
+
+### **Recursos para aprender:**
+
+- React Native: documentação oficial + Expo
+- FastAPI: tutorial oficial (excelente)
+- Machine Learning para imagens: TensorFlow docs
+- Nutrição: TACO, USDA Food Database
+
+-----
+
+## Conclusão
+
+Seu app tem **grande potencial de mercado**! Muitas pessoas moram sozinhas, não sabem cozinhar e querem se alimentar melhor. A combinação de:
+
+- Facilidade (foto → receita)
+- Educação nutricional
+- Gamificação
+- IA
+
+…pode criar um produto viciante e útil.
+
+**Tempo estimado**: 6-8 meses para um MVP robusto  
+**Investimento inicial**: R$ 5.000 - R$ 15.000 (se terceirizar) ou grátis (se você desenvolver)  
+**Potencial**: Alto, mercado em crescimento
+
+Boa sorte com o projeto! 🚀🍽️
+
+-----
+
+**Criado em:** Outubro de 2025  
+**Versão:** 1.0
